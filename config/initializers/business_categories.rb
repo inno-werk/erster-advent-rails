@@ -10,6 +10,7 @@ BUSINESS_CATEGORIES = [
   "Dekoration",
   "Floristik",
   "Fotografie",
+  "Mode",
   "Spiele",
   "Unterhaltung",
   "Süsswaren",

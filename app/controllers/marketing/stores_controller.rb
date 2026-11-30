@@ -6,6 +6,7 @@ class Marketing::StoresController < Marketing::BaseController
   def index
     @search_term = params[:q].to_s.strip
     @page = [ params[:page].to_i, 1 ].max
+    @seed = params[:seed].to_i.positive? ? params[:seed].to_i : SecureRandom.random_number(1..2_147_483_647)
 
     scope = if @search_term.present?
       Business.publicly_visible.search(@search_term)
@@ -15,7 +16,7 @@ class Marketing::StoresController < Marketing::BaseController
 
     @businesses = scope
       .includes(:rich_text_description, main_image_attachment: :blob)
-      .order(:business_name)
+      .shuffled(@seed)
       .limit(STORES_PER_PAGE)
       .offset((@page - 1) * STORES_PER_PAGE)
 

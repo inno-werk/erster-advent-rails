@@ -66,4 +66,27 @@ class MarketingStoresTest < ActionDispatch::IntegrationTest
     assert business.show_phone_publicly?
     assert_not business.show_email_publicly?
   end
+
+  test "store list is shuffled per visit but stable across load-more pages" do
+    10.times do |i|
+      Business.create!(user: users(:other), business_name: "Laden #{i}", phone: "031 000 00 0#{i}", address: "Gasse #{i}, Bern",
+                                       billing_address: "Gasse #{i}, Bern", map_link: "https://maps.google.com/?q=Bern", status: :confirmed)
+    end
+    expected = Business.publicly_visible.map { |business| marketing_store_path(id: business.id) }
+    assert_operator expected.size, :>, Marketing::StoresController::STORES_PER_PAGE
+
+    get marketing_stores_path
+    assert_response :success
+    first_page = css_select("#stores-list a").map { |a| a["href"] }.select { |href| expected.include?(href) }.uniq
+    load_more = css_select("#stores-load-more a").first["href"]
+    seed = Rack::Utils.parse_query(URI(load_more).query)["seed"]
+    assert_predicate seed.to_i, :positive?
+
+    get load_more
+    assert_response :success
+    second_page = css_select("a").map { |a| a["href"] }.select { |href| expected.include?(href) }.uniq
+
+    assert_equal expected.sort, (first_page + second_page).sort
+    assert_equal Business.publicly_visible.shuffled(seed).map { |business| marketing_store_path(id: business.id) }, first_page + second_page
+  end
 end

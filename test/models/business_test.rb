@@ -85,4 +85,16 @@ class BusinessTest < ActiveSupport::TestCase
     business.website = "javascript:alert(1)"
     assert_equal "https://javascript:alert(1)", business.website_url
   end
+
+  test "shuffled order is deterministic per seed and varies between seeds" do
+    10.times do |i|
+      Business.create!(user: users(:other), business_name: "Laden #{i}", phone: "031 000 00 0#{i}", address: "Gasse #{i}, Bern",
+                                       billing_address: "Gasse #{i}, Bern", map_link: "https://maps.google.com/?q=Bern")
+    end
+    all_ids = Business.order(:id).ids
+
+    assert_equal Business.shuffled(42).ids, Business.shuffled(42).ids
+    assert_equal all_ids, Business.shuffled(42).ids.sort
+    assert_operator (1..20).map { |seed| Business.shuffled(seed).ids }.uniq.size, :>, 1
+  end
 end

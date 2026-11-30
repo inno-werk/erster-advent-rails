@@ -39,6 +39,12 @@ class Business < ApplicationRecord
       .where.not(user_id: Participation.listing_opted_out.select(:user_id))
   }
 
+  # Deterministic per seed so "load more" pages neither repeat nor skip stores,
+  # while a fresh seed on every page load gives each business a fair position.
+  scope :shuffled, ->(seed) {
+    order(Arel.sql(sanitize_sql_array([ "md5(businesses.id::text || ?)", seed.to_s ])), :id)
+  }
+
   # Rows saved before the domain-only change may still carry a scheme.
   def website_url
     return if website.blank?
