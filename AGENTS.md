@@ -4,8 +4,8 @@ This file is the repository constitution and entry point for every coding agent.
 
 ## Project
 
-- Runtime: Ruby 3.3.0 and Node.js 23.10.0
-- Framework: Ruby on Rails 8.0.2.1
+- Runtime: Ruby 3.3.14 and Node.js 23.10.0
+- Framework: Ruby on Rails 8.0.5.2
 - Database: PostgreSQL with Active Record
 - Views and styling: ERB, Hotwire (Turbo and Stimulus), Tailwind CSS 4, and daisyUI 5
 - Authentication: Devise 4.9.4
